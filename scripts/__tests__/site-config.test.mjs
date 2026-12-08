@@ -37,6 +37,20 @@ describe('readSiteConfig', () => {
     )
   })
 
+  it.each(['localhost', 'web.localhost', 'consent-x.a.run.app', 'https://dpdpconsultancy.in', 'dpdpconsultancy.in:443', '10.0.0.5'])(
+    'refuses %s as the consent domain',
+    (domain) => {
+      expect(() => readSiteConfig({ ...PROD, NEXT_PUBLIC_CONSENT_DOMAIN: domain }, { production: true })).toThrow(
+        /NEXT_PUBLIC_CONSENT_DOMAIN must be the site's public domain/,
+      )
+    },
+  )
+
+  it('accepts a subdomain as the consent domain', () => {
+    const config = readSiteConfig({ ...PROD, NEXT_PUBLIC_CONSENT_DOMAIN: 'web.dpdpconsultancy.in' }, { production: true })
+    expect(config.consentDomain).toBe('web.dpdpconsultancy.in')
+  })
+
   it('refuses a malformed analytics ID', () => {
     expect(() => readSiteConfig({ ...PROD, NEXT_PUBLIC_GA_MEASUREMENT_ID: 'UA-1' }, { production: true })).toThrow(/GA4/)
   })
@@ -59,6 +73,10 @@ describe('buildCsp', () => {
     expect(directive('connect-src')).toContain('https://api.dpdpconsultancy.in')
     expect(directive('connect-src')).toContain('https://sdk.dpdpconsultancy.in')
     expect(directive('script-src')).toContain('https://sdk.dpdpconsultancy.in')
+  })
+
+  it('allows data: images, which the CSS uses for inline SVGs (christmas.css masks and backgrounds)', () => {
+    expect(directive('img-src').split(' ')).toContain('data:')
   })
 
   it('allows Google Analytics only when an ID is set', () => {

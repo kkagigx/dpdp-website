@@ -28,7 +28,7 @@ In this step, nothing is deployed, applied or changed in DNS. The mail records (
 | 4. Test on `web.dpdpconsultancy.in` | After steps 2 and 3. Every form, scan, PDF, email, banner and rights request runs with approved test data |
 | 5. Cut over | Apex and `www` records only. Netlify stays as the rollback for 14 days |
 
-**Dependency to know about:** the prod image can't be built until step 2 adds the policies, because the build will refuse to ship empty policy pages (F3). Development and local tests don't need step 2.
+**Dependency to know about:** the prod image can't be built until step 2 adds the policies, because the build will refuse to ship empty policy pages (F3). Development and local tests don't need step 2. **Update 2026-12-08:** prod consent serves both policies, and a production build with them passed.
 
 ## 3. Findings that shape the plan
 

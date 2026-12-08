@@ -97,7 +97,7 @@ The site is a static export (`output: 'export'`): `next build` writes plain file
 
 The privacy and cookie policies are fetched from consent during the build and written into the page. A production build fails if either is missing or contains active markup (scripts, event handlers, frames, forms). For a local or test build made before the policies exist, set `ALLOW_MISSING_POLICY=1`.
 
-After `next build`, `npm run check:export` checks `out/`: every sitemap page has a file and the right canonical link, share images exist, the policies have text, and no local or `run.app` URL was inlined.
+After `next build`, `npm run check:export` checks `out/`: every sitemap page has a file and the right canonical link, share images and `.well-known/agigx-domain-verification.txt` exist, the policies have text, and no local or `run.app` URL was inlined.
 
 ## Hosting: nginx on Cloud Run
 
@@ -106,12 +106,12 @@ After `next build`, `npm run check:export` checks `out/`: every sitemap page has
 Build, run and test the image locally:
 
 ```bash
-npm run test:container                       # builds the image, runs it, checks about 55 behaviours with curl
-docker build -t dpdp-website --build-arg ALLOW_MISSING_POLICY=1 .
+npm run test:container                       # builds the image, runs it, checks about 60 behaviours with curl
+docker build -t dpdp-website .                # add --build-arg ALLOW_MISSING_POLICY=1 only for a test build without policies
 docker run --rm -p 127.0.0.1:8080:8080 dpdp-website
 ```
 
-`scripts/test-container.sh` takes `PLATFORM=linux/amd64` (the Cloud Run architecture), `PORT`, `IMAGE` and `SKIP_BUILD=1`. It checks every sitemap page, cache headers, the CSP, redirects (including open-redirect attempts), 404s, compression and video range requests.
+`scripts/test-container.sh` takes `PLATFORM=linux/amd64` (the Cloud Run architecture), `PORT`, `IMAGE`, `SKIP_BUILD=1` and `ALLOW_MISSING_POLICY=1`. It checks every sitemap page, cache headers, the CSP, redirects (including open-redirect attempts), 404s, the domain verification file in `/.well-known/`, compression and video range requests.
 
 Production builds and deploys go through `scripts/deploy` in `../dpdp-infra`, never by hand.
 

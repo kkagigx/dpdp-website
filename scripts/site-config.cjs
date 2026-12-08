@@ -16,6 +16,9 @@ const REQUIRED_URLS = {
 /** Hosts that must never be baked into a production build. */
 const FORBIDDEN_HOST = /(^|\.)(localhost|run\.app)$|^(127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\])$/i
 
+/** A bare host name with a dot and a letter-only top-level label: no scheme, port, path or IP address. */
+const PUBLIC_DOMAIN = /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i
+
 /** Google Analytics 4 without Ads features, from Google's tag CSP guide (2026-12-03). */
 const GA_HOSTS = {
   script: ['https://www.googletagmanager.com'],
@@ -70,7 +73,12 @@ function readSiteConfig(env, { production }) {
     if (url.search || url.hash) problems.push(`${name} must not have a query or fragment: ${raw}`)
     config[key] = raw
   }
-  if (!config.consentDomain) problems.push('NEXT_PUBLIC_CONSENT_DOMAIN is not set')
+  if (!config.consentDomain) {
+    problems.push('NEXT_PUBLIC_CONSENT_DOMAIN is not set')
+  } else if (!PUBLIC_DOMAIN.test(config.consentDomain) || FORBIDDEN_HOST.test(config.consentDomain)) {
+    // The banner, forms and policies are looked up in consent by this domain (localhost in development).
+    problems.push(`NEXT_PUBLIC_CONSENT_DOMAIN must be the site's public domain, such as dpdpconsultancy.in: ${config.consentDomain}`)
+  }
   if (config.gaMeasurementId && !/^G-[A-Z0-9]+$/.test(config.gaMeasurementId)) {
     problems.push(`NEXT_PUBLIC_GA_MEASUREMENT_ID is not a GA4 ID: ${config.gaMeasurementId}`)
   }

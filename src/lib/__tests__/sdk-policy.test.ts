@@ -89,6 +89,32 @@ describe('findUnsafePolicyDocument', () => {
     expect(findUnsafePolicyDocument(policyDocument(body))).toContain(reason)
   })
 
+  // Each of these runs script in a browser, and each passed the check before.
+  it.each([
+    ['<img/onerror=alert(1) src=x>', 'inline event handler (on...=)'],
+    ['<img src="x"onerror=alert(1)>', 'inline event handler (on...=)'],
+    ["<img src='x'onerror=alert(1)>", 'inline event handler (on...=)'],
+    ['<img title=">" onerror=alert(1) src=x>', 'inline event handler (on...=)'],
+    ['<svg><a/onclick=alert(1)>x</a></svg>', 'inline event handler (on...=)'],
+    ['<a href="java&#x09;script:alert(1)">x</a>', 'javascript: or vbscript: URL'],
+    ['<a href="java&Tab;script:alert(1)">x</a>', 'javascript: or vbscript: URL'],
+    ['<a href="java\nscript:alert(1)">x</a>', 'javascript: or vbscript: URL'],
+    ['<a href="&#106;avascript:alert(1)">x</a>', 'javascript: or vbscript: URL'],
+    ['<a href="&#0000106avascript:alert(1)">x</a>', 'javascript: or vbscript: URL'],
+    ['<a href="javascript&colon;alert(1)">x</a>', 'javascript: or vbscript: URL'],
+    ['<a href="data&#58;text/html,x">x</a>', 'data:text/html URL'],
+  ])('flags the disguised %s', (body, reason) => {
+    expect(findUnsafePolicyDocument(policyDocument(body))).toContain(reason)
+  })
+
+  it('accepts ordinary policy text, links and character references', () => {
+    const body =
+      '<h2>Online services</h2><p>We process data based on consent, once a year.</p>' +
+      '<p><a href="https://example.in/onboarding?step=1&amp;on=2" title="Onboarding">Onboarding</a></p>' +
+      '<p>Fees in &#8377; or &#x20B9;, contact: privacy@example.in</p>'
+    expect(findUnsafePolicyDocument(policyDocument(body))).toEqual([])
+  })
+
   it('flags the language switcher when it has not been removed', () => {
     expect(findUnsafePolicyDocument(policyDocument(LANGUAGE_BAR))).toContain('inline event handler (on...=)')
     expect(findUnsafePolicyDocument(stripStandaloneLanguageBar(policyDocument(LANGUAGE_BAR)))).toEqual([])

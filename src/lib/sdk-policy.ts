@@ -41,15 +41,44 @@ const UNSAFE_MARKUP: Array<[RegExp, string]> = [
   [/<(iframe|frame|object|embed|applet)\b/i, 'embedded frame or object'],
   [/<(base|meta|link)\b/i, '<base>, <meta> or <link> element'],
   [/<form\b/i, '<form> element'],
-  [/<[^>]*\son[a-z]+\s*=/i, 'inline event handler (on...=)'],
-  [/(javascript|vbscript)\s*:/i, 'javascript: or vbscript: URL'],
-  [/data\s*:\s*text\/html/i, 'data:text/html URL'],
+  // Browsers also start an attribute right after "/" or a closing quote (<img/onerror=...>,
+  // <img src="x"onerror=...>), and a ">" inside a quoted value doesn't end the tag. So this looks
+  // for on...= after any of those characters anywhere, not only inside what looks like a tag.
+  [/[\s/"']on[a-z]+\s*=/i, 'inline event handler (on...=)'],
   [/expression\s*\(/i, 'CSS expression()'],
 ]
 
+/** Checked on the markup as written and as the browser reads attribute values (decodeForUrlCheck). */
+const UNSAFE_URL: Array<[RegExp, string]> = [
+  [/(javascript|vbscript)\s*:/i, 'javascript: or vbscript: URL'],
+  [/data\s*:\s*text\/html/i, 'data:text/html URL'],
+]
+
+function codePoint(n: number): string {
+  return Number.isInteger(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '�'
+}
+
+/**
+ * Decodes numeric character references and &colon;, &Tab; and &NewLine;, then drops tabs and line
+ * breaks, which URL parsers ignore. "java&#x09;script:", "&#106;avascript:" and "javascript&colon;"
+ * all become javascript: URLs in an href.
+ */
+export function decodeForUrlCheck(html: string): string {
+  return html
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex: string) => codePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);?/g, (_, dec: string) => codePoint(parseInt(dec, 10)))
+    .replace(/&colon;/gi, ':')
+    .replace(/&(tab|newline);/gi, '')
+    .replace(/[\t\n\r]/g, '')
+}
+
 /** Reasons the markup is unsafe to put in the page; empty when it is plain content. */
 export function findUnsafePolicyMarkup(html: string): string[] {
-  return UNSAFE_MARKUP.filter(([re]) => re.test(html)).map(([, reason]) => reason)
+  const decoded = decodeForUrlCheck(html)
+  return [
+    ...UNSAFE_MARKUP.filter(([re]) => re.test(html)),
+    ...UNSAFE_URL.filter(([re]) => re.test(html) || re.test(decoded)),
+  ].map(([, reason]) => reason)
 }
 
 /**

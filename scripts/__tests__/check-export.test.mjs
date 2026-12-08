@@ -32,7 +32,9 @@ function goodExport() {
     'sitemap.xml',
     ['', '/about', '/privacy-policy', '/cookie-policy'].map((p) => `<url><loc>${SITE}${p}</loc></url>`).join(''),
   )
-  for (const f of ['llms.txt', 'BingSiteAuth.xml', 'favicon.ico', 'opengraph-image']) write(f)
+  for (const f of ['llms.txt', 'BingSiteAuth.xml', 'favicon.ico', 'opengraph-image', '.well-known/agigx-domain-verification.txt']) {
+    write(f)
+  }
   write('_next/static/chunks/app.js', 'fetch("https://api.dpdpconsultancy.in/consent")')
 }
 
@@ -57,6 +59,11 @@ describe('checkExport', () => {
     expect(checkExport(out, { siteUrl: SITE })).toContain(
       `about.html: canonical is ${SITE}/about/, expected ${SITE}/about`,
     )
+  })
+
+  it('reports a missing domain verification file', () => {
+    rmSync(join(out, '.well-known/agigx-domain-verification.txt'))
+    expect(checkExport(out, { siteUrl: SITE })).toEqual(['missing .well-known/agigx-domain-verification.txt'])
   })
 
   it('reports a missing share image', () => {

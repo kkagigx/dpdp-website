@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the nginx image, runs it, and checks its answers with curl (docs/plans/GCP-HOSTING-PLAN.md,
-# sections 5.2 and 5.5). Needs Docker. Prod consent has no policies until step 2 of the plan, so the
-# build allows missing policies unless ALLOW_MISSING_POLICY=0 is set.
+# sections 5.2 and 5.5). Needs Docker. The build fetches the policies from prod consent and fails
+# without them, as the production image does; ALLOW_MISSING_POLICY=1 skips that for a test build.
 #
 #   npm run test:container                 # build for this machine and test
 #   PLATFORM=linux/amd64 npm run test:container   # the platform Cloud Run uses (slower on Apple silicon)
@@ -14,7 +14,7 @@ NAME=dpdp-website-container-test-$$
 BASE="http://127.0.0.1:$PORT"
 failures=0
 
-build_args=(--build-arg "ALLOW_MISSING_POLICY=${ALLOW_MISSING_POLICY:-1}")
+build_args=(--build-arg "ALLOW_MISSING_POLICY=${ALLOW_MISSING_POLICY:-0}")
 [ -n "${PLATFORM:-}" ] && build_args+=(--platform "$PLATFORM")
 
 if [ -z "${SKIP_BUILD:-}" ]; then
@@ -103,7 +103,7 @@ expect "unknown path 404" 404 "$(status "$h")"
 expect "404 cached briefly" "public, max-age=0, s-maxage=60" "$(header "$h" cache-control)"
 [ -n "$(header "$h" content-security-policy)" ] && pass "404 has CSP" || fail "404 has CSP" "missing"
 expect_match "404 page body" "<html" "$(curl -sS "$BASE/does-not-exist" | head -c 300)"
-for p in /about.html /index.html /404.html /privacy-pitstop /api/health /api/config /images /_next /_next/static; do
+for p in /about.html /index.html /404.html /index /404 /_not-found /privacy-pitstop /api/health /api/config /images /_next /_next/static; do
   expect "$p 404" 404 "$(status "$(head_of "$p")")"
 done
 for p in /images/ /_next/static/; do
@@ -128,6 +128,17 @@ expect_match "sitemap.xml" "xml" "$(header "$(head_of /sitemap.xml)" content-typ
 expect "llms.txt" 200 "$(status "$(head_of /llms.txt)")"
 expect "BingSiteAuth.xml" 200 "$(status "$(head_of /BingSiteAuth.xml)")"
 expect "page data for navigation" 200 "$(status "$(head_of '/about.txt?_rsc=abc')")"
+expect "home page data for navigation" 200 "$(status "$(head_of '/index.txt?_rsc=abc')")"
+
+echo "== domain verification"
+verify=/.well-known/agigx-domain-verification.txt
+h=$(head_of "$verify")
+expect "$verify 200" 200 "$(status "$h")"
+expect_match "$verify is text/plain" "^text/plain" "$(header "$h" content-type)"
+expect "$verify cache" "$HTML_CACHE" "$(header "$h" cache-control)"
+[ -n "$(header "$h" content-security-policy)" ] && pass "$verify has CSP" || fail "$verify has CSP" "missing"
+# Compared with the committed file without printing it.
+if curl -sS "$BASE$verify" | cmp -s - "public$verify"; then pass "$verify served unchanged"; else fail "$verify served unchanged" "body differs from public$verify"; fi
 
 echo "== video"
 h=$(head_of /videos/consent-cockpit-demo.mp4 -H 'Range: bytes=0-99')

@@ -12,7 +12,18 @@ import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
 
-const REQUIRED_FILES = ['index.html', '404.html', 'robots.txt', 'sitemap.xml', 'llms.txt', 'BingSiteAuth.xml', 'favicon.ico', 'opengraph-image']
+const REQUIRED_FILES = [
+  'index.html',
+  '404.html',
+  'robots.txt',
+  'sitemap.xml',
+  'llms.txt',
+  'BingSiteAuth.xml',
+  'favicon.ico',
+  'opengraph-image',
+  // Proves ownership of the domain to the platform; it must keep being served after the move.
+  '.well-known/agigx-domain-verification.txt',
+]
 const TEXT_FILE = /\.(html|js|txt|xml|json|css|map)$/
 const FORBIDDEN_TEXT = [
   [/https?:\/\/localhost:\d/, 'a localhost URL'],

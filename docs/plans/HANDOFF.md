@@ -6,7 +6,8 @@ Read this first when picking the work up, then [GCP-HOSTING-PLAN.md](GCP-HOSTING
 
 - **2026-12-03:** branch `gcp-static-hosting` created from `main` at `2999999`. The user approved the plan and answered Q1 to Q4. Step 1 (Fix consent) is done. Implementation started.
 - **2026-12-03, end of session:** Phases 0 to 3 done, Phase 4.1 measured, Phase 5 written and checked (PR 3). Nothing applied or deployed.
-- **Next action:** with the user's approval, `terraform plan` for the infra layers (plan 5.7, `dpdp-infra` `docs/plans/WEBSITE-ON-CLOUD-RUN.md` Section 5 lists what to check). Then step 2 (prod policies for `dpdpconsultancy.in`) unblocks the first image.
+- **2026-12-08:** PR 1 merged into `main` (as `7cd1715`). `gcp-static-hosting` rebased onto `main` with the Christmas styling and the domain verification file. Prod consent now serves both policies, and the first production build with the real policies passed.
+- **Next action:** with the user's approval, `terraform plan` for the infra layers (plan 5.7, `dpdp-infra` `docs/plans/WEBSITE-ON-CLOUD-RUN.md` Section 5 lists what to check). The policy gate no longer blocks the first image; the rest of step 2 (banner and contact form consent for `dpdpconsultancy.in`) was not checked here.
 
 ## Decisions (do not reopen without the user)
 
@@ -21,14 +22,14 @@ Read this first when picking the work up, then [GCP-HOSTING-PLAN.md](GCP-HOSTING
 
 ## Related work in other repos
 
-| What | Where | State on 2026-12-03 |
+| What | Where | State |
 |---|---|---|
 | Consent fixes: scanner SSRF, CORS, form limits | [consent-management-service#95](https://github.com/agigx-compliance-platform/consent-management-service/pull/95), branch `website-security-fixes` | Step 1, marked done by the user on 2026-12-03 |
 | SDK telemetry sent with a cookie-free `fetch` instead of `sendBeacon` | [agigx-sdk#17](https://github.com/agigx-compliance-platform/agigx-sdk/pull/17) | Step 1, marked done by the user on 2026-12-03. It has to be released before #95 is deployed |
 | Low-privilege identity for the consent scan job | Proposed earlier as its own session | Check its state before cutover |
-| Website security upgrades (PR 1) | [dpdp-website#30](https://github.com/agigx-compliance-platform/dpdp-website/pull/30), branch `website-dependency-upgrades` | Draft |
-| Static export on nginx (PR 2) | [dpdp-website#31](https://github.com/agigx-compliance-platform/dpdp-website/pull/31), branch `gcp-static-hosting`, stacked on #30 | Draft; merge conditions in plan section 9 |
-| Infra for the website (PR 3) | [dpdp-infra#43](https://github.com/agigx-compliance-platform/dpdp-infra/pull/43), branch `website-on-cloud-run`, worktree `../dpdp-infra-website` (plan Phase 5) | Draft; `terraform plan` waits for the user's approval |
+| Website security upgrades (PR 1) | [dpdp-website#30](https://github.com/agigx-compliance-platform/dpdp-website/pull/30), branch `website-dependency-upgrades` | Merged into `main` as `7cd1715` (seen 2026-12-08) |
+| Static export on nginx (PR 2) | [dpdp-website#31](https://github.com/agigx-compliance-platform/dpdp-website/pull/31), branch `gcp-static-hosting`, rebased onto `main` on 2026-12-08 | Draft; merge conditions in plan section 9 |
+| Infra for the website (PR 3) | [dpdp-infra#43](https://github.com/agigx-compliance-platform/dpdp-infra/pull/43), branch `website-on-cloud-run`, worktree `../dpdp-infra-website` (plan Phase 5) | Draft; `terraform plan` waits for the user's approval (as of 2026-12-03) |
 
 This branch is only for step 3.
 
@@ -47,8 +48,8 @@ This branch is only for step 3.
 - Prod project `dpdp-prod-7d6c`, region `asia-south1`, registry `asia-south1-docker.pkg.dev/dpdp-prod-7d6c/agigx`, load balancer IP `34.160.151.138`.
 - Prod URLs: consent `https://api.dpdpconsultancy.in/consent`, DSAR `https://api.dpdpconsultancy.in/dsar`, SDK `https://sdk.dpdpconsultancy.in`.
 - The live site is on Netlify, using the **legacy** backend (`gxktkqs32a` hosts) and analytics ID `G-J3K2W552FT`. DNS is at GoDaddy; `www` is a CNAME to `dpdp-consultancy.netlify.app`.
-- Live URL behaviour on 2026-12-03: `/about/` 308 to `/about`; `/about.html` 404; unknown paths 404; `/privacy-pitstop` and `/privacy-exposed` both 200.
-- Prod consent has no policies for `dpdpconsultancy.in` yet, so a production build fails at the policy check until step 2.
+- Live URL behaviour on 2026-12-03: `/about/` 308 to `/about`; `/about.html` 404; unknown paths 404; `/privacy-pitstop` and `/privacy-exposed` both 200. On 2026-12-08 `/index`, `/404` and `/_not-found` were also 404 there; nginx now matches.
+- Since 2026-12-08 prod consent serves the privacy and cookie policies for `dpdpconsultancy.in`, so a production build passes the policy check without `ALLOW_MISSING_POLICY`, and `npm run test:container` now requires them by default.
 - On Next 16.4.2, `next build` exits 1 after prerendering because of a known advisory. A scratch export of `main` at `2999999` otherwise produced all 34 routes (34 MB in `out/`).
 - A scratch build needs only: `output: 'export'` and `images: { unoptimized: true }` in `next.config.js`, `src/app/api` removed, and `export const dynamic = 'force-static'` on `robots.ts`, `sitemap.ts` and the 7 `opengraph-image.tsx` files.
 - Earlier cost estimate: about ₹1,000 a month now and ₹1,600 at 10 times the traffic, mostly the always-on instance.
@@ -118,3 +119,4 @@ Local container in the built-in browser, all 21 sitemap pages through client-sid
 - 2026-12-03: **Phase 4.1 measured** (Measurements above). The goal isn't met locally; re-measure on `web.` in step 4. 4.2 not needed. Found that the prod SDK is sent uncompressed (`agigx-sdk` nginx needs `gzip_proxied any`).
 - 2026-12-03: **Phase 5 written** in the `dpdp-infra` worktree `../dpdp-infra-website`, branch `website-on-cloud-run`: runtime SA, deny-all egress rule, Cloud Run service created only once it has an image, CDN backend, apex certificate, host rules, deploy CLI entry with a CDN cache clear, docs (`docs/plans/WEBSITE-ON-CLOUD-RUN.md`). 221 deploy tests pass, `fmt` and `validate` pass for the 4 layers. It also fixes the deploy e2e tests, which already failed on `main` (the sandbox hardcoded who deployed). No `terraform plan` yet: it needs the user's approval.
 - 2026-12-03: **PR 2 and PR 3 open as drafts:** [dpdp-website#31](https://github.com/agigx-compliance-platform/dpdp-website/pull/31) and [dpdp-infra#43](https://github.com/agigx-compliance-platform/dpdp-infra/pull/43). Nothing applied, planned or deployed.
+- 2026-12-08: Rebased `gcp-static-hosting` onto `main` (`5cca2b3`), dropping the old PR 1 commit `1420d84` (merged as `7cd1715`, same tree); no conflicts. `main` added `src/app/christmas.css` and `public/.well-known/agigx-domain-verification.txt`: the export check now requires the verification file and the container test checks it is served with 200, `text/plain` and an unchanged body; the Christmas CSS loads only `data:` SVGs, which `img-src` allows (a test keeps `data:` there), and nothing from another host. Review fixes: the build's policy markup check missed event handlers after `/` or a quote and `javascript:` URLs hidden with character references or tabs (now caught, with tests); nginx answered 200 for `/index`, `/404` and `/_not-found` (now 404, as on Netlify); a production build now refuses a local or malformed `NEXT_PUBLIC_CONSENT_DOMAIN` (plan 2.7). **First production build with the real policies passed** (no `ALLOW_MISSING_POLICY`), then `check:export`; lint, 103 unit tests and `npm audit --omit=dev` pass; the container test passes on arm64 and amd64 (63 checks) with the policies required. Nothing deployed or pushed as an image.
