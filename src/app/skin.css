@@ -1,0 +1,153 @@
+/*
+ * Site theme, taken from the DPDP Cyber Legal Consultancy business deck
+ * (DPDP_Business_One_Pager_V2_0): slate-navy surfaces, teal-outlined panels with a soft glow,
+ * mint-teal highlights and actions, and a faint blueprint grid with cyan glows and darker corners.
+ * This is the only theme: it applies whatever data-theme says, so the old blue brand theme and the
+ * light theme no longer show. The logo red stays as a sparing warning accent.
+ *
+ * Palette sampled from the deck: page #151d2a, panels #181e2a to #1e2533, teal outline #36909c,
+ * mint highlight #7ee4d8, muted text #8a9096 to #baccd2.
+ */
+
+/* html:root[data-theme] and html:root out-rank colors.css (:root, [data-theme='light']). */
+html:root,
+html:root[data-theme] {
+  color-scheme: dark;
+
+  --background: 220 33% 11%;
+  --background-secondary: 220 27% 13%;
+  --background-tertiary: 220 25% 16%;
+  --foreground: 190 30% 96%;
+  --card: 218 28% 14%;
+  --card-hover: 216 26% 17%;
+  --card-foreground: 190 30% 96%;
+  --popover: 218 28% 14%;
+  --popover-foreground: 190 30% 96%;
+  --secondary: 218 24% 18%;
+  --secondary-hover: 218 24% 22%;
+  --secondary-foreground: 195 20% 86%;
+  --muted: 218 24% 17%;
+  --muted-foreground: 205 14% 68%;
+  --input: 218 26% 15%;
+
+  /* Actions and highlights: the deck's mint teal, with navy text on top. */
+  --primary: 173 62% 62%;
+  --primary-hover: 173 58% 54%;
+  --primary-foreground: 220 40% 10%;
+  --accent: 173 62% 62%;
+  --accent-foreground: 220 40% 10%;
+  --ring: 173 62% 62%;
+  --info: 188 62% 54%;
+
+  /* Panel and divider edges: the deck's teal outline, kept quieter for body-level dividers. */
+  --border: 188 40% 30%;
+  --border-subtle: 205 25% 20%;
+
+  /* Headline highlights (gradient-text), gradient buttons and borders. */
+  --gradient-start: 173 66% 69%;
+  --gradient-end: 188 62% 54%;
+
+  /* Logo red, used sparingly for risk and warnings. */
+  --brand-red: 357 88% 62%;
+  --brand-ink: 190 30% 96%;
+  --brand-tint: 218 28% 14%;
+
+  --skin-teal: 173 66% 69%;
+  --skin-teal-line: 188 48% 41%;
+
+  --glass-bg: hsl(218 28% 14% / 0.72);
+  --glass-border: hsl(188 48% 41% / 0.45);
+  --glass-hover-bg: hsl(216 26% 17% / 0.82);
+  --glass-hover-border: hsl(173 66% 69% / 0.55);
+  --glass-hover-shadow: 0 0 0 1px hsl(173 66% 69% / 0.12), 0 18px 40px -22px hsl(188 70% 45% / 0.55);
+  --mesh-gradient:
+    radial-gradient(at 80% 0%, hsl(173 66% 60% / 0.10) 0px, transparent 50%),
+    radial-gradient(at 0% 60%, hsl(188 62% 50% / 0.06) 0px, transparent 50%);
+
+  /* Blueprint grid: fine 32px lines, stronger every 160px. */
+  --skin-grid-fine: hsl(190 60% 62% / 0.03);
+  --skin-grid-major: hsl(190 60% 62% / 0.06);
+}
+
+body {
+  background-color: hsl(var(--background));
+}
+
+::selection {
+  background: hsl(var(--primary) / 0.35);
+  color: hsl(var(--foreground));
+}
+
+/* Panels: thin teal outline with the soft inner glow the deck uses on its cards. */
+.ledger-panel,
+.glass-card {
+  border-color: hsl(var(--skin-teal-line) / 0.45);
+  box-shadow:
+    inset 0 1px 0 hsl(var(--skin-teal) / 0.08),
+    inset 0 0 28px -14px hsl(var(--skin-teal) / 0.35),
+    0 18px 40px -28px hsl(220 60% 3% / 0.9);
+}
+.glass-card:hover {
+  border-color: hsl(var(--skin-teal) / 0.55);
+}
+
+/*
+ * Backdrop: the grid, a cyan glow top right, a teal glow left, and darker corners. It sits over the page
+ * sections (most paint a solid background), under the navbar and dialogs, and never takes clicks.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 120% 110% at 50% 45%, transparent 62%, hsl(222 45% 4% / 0.28) 100%),
+    radial-gradient(ellipse 55% 45% at 88% 8%, hsl(178 70% 55% / 0.08), transparent 62%),
+    radial-gradient(ellipse 45% 40% at 0% 65%, hsl(188 70% 50% / 0.05), transparent 62%),
+    linear-gradient(var(--skin-grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--skin-grid-major) 1px, transparent 1px),
+    linear-gradient(var(--skin-grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--skin-grid-fine) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    100% 100%,
+    160px 160px,
+    160px 160px,
+    32px 32px,
+    32px 32px;
+}
+
+@media print {
+  body::before {
+    display: none;
+  }
+}
+
+/* Homepage story: a light pulse that travels the clause-to-dashboard line, once every few seconds. */
+@keyframes engine-pulse {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+.engine-pulse {
+  animation: engine-pulse 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .engine-pulse {
+    animation: none;
+    display: none;
+  }
+}

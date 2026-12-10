@@ -48,7 +48,7 @@ export function StepProgress({ currentStep, totalSteps }: StepProgressProps) {
               <div
                 className={cn(
                   'flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium transition-all duration-300',
-                  isCompleted && 'bg-primary text-white',
+                  isCompleted && 'bg-primary text-primary-foreground',
                   isCurrent && 'bg-primary/20 text-primary ring-2 ring-primary/50',
                   !isCompleted && !isCurrent && 'bg-secondary text-muted-foreground'
                 )}

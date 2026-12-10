@@ -1,28 +1,46 @@
-import { PlatformHero } from '@/components/home/PlatformHero'
-import { TrustBand } from '@/components/home/TrustBand'
-import { ProductShowcase } from '@/components/home/ProductShowcase'
-import { HowItFitsTogether } from '@/components/home/HowItFitsTogether'
-import { FreeTools } from '@/components/home/FreeTools'
-import { IntegrationsWall } from '@/components/home/IntegrationsWall'
-import { ServicesOverview } from '@/components/home/ServicesOverview'
-import { FinalCTA } from '@/components/home/FinalCTA'
 import { FaqJsonLd } from '@/components/seo/FaqJsonLd'
-import { FaqSection } from '@/components/seo/FaqSection'
-import { HOME_FAQS } from '@/lib/dpdp-faqs'
+import { StoryNav } from '@/components/home/board/StoryNav'
+import { BoardHero } from '@/components/home/board/BoardHero'
+import { WhoWeHelp } from '@/components/home/board/WhoWeHelp'
+import { ThePatchwork } from '@/components/home/board/ThePatchwork'
+import { TwoCompanies } from '@/components/home/board/TwoCompanies'
+import { WhyWeExist } from '@/components/home/board/WhyWeExist'
+import { IndustryTabs } from '@/components/home/board/IndustryTabs'
+import { SuiteGrid } from '@/components/home/board/SuiteGrid'
+import { CockpitFree } from '@/components/home/board/CockpitFree'
+import { ProofSection } from '@/components/home/board/ProofSection'
+import { HowWeWork } from '@/components/home/board/HowWeWork'
+import { FreeJourney } from '@/components/home/board/FreeJourney'
+import { ConsentManagerSection } from '@/components/home/board/ConsentManagerSection'
+import { BoardFaq } from '@/components/home/board/BoardFaq'
+import { Epilogue } from '@/components/home/board/Epilogue'
+import { HOME_BOARD_FAQS } from '@/components/home/board/content'
 
+/**
+ * The homepage tells one story, in chapters:
+ * the night the notice arrives, who we help, the problem, why we exist,
+ * your industry, our products, how we work, how to start free, the Consent Manager window,
+ * answers, and an epilogue with a better ending.
+ */
 export default function HomePage() {
   return (
     <>
-      <FaqJsonLd faqs={HOME_FAQS} />
-      <PlatformHero />
-      <ProductShowcase />
-      <HowItFitsTogether />
-      <TrustBand />
-      <FreeTools />
-      <IntegrationsWall />
-      <ServicesOverview />
-      <FaqSection title="What is DPDP? Common questions" faqs={HOME_FAQS} />
-      <FinalCTA />
+      <FaqJsonLd faqs={HOME_BOARD_FAQS} />
+      <StoryNav />
+      <BoardHero />
+      <WhoWeHelp />
+      <ThePatchwork />
+      <TwoCompanies />
+      <WhyWeExist />
+      <IndustryTabs />
+      <SuiteGrid />
+      <CockpitFree />
+      <ProofSection />
+      <HowWeWork />
+      <FreeJourney />
+      <ConsentManagerSection />
+      <BoardFaq />
+      <Epilogue />
     </>
   )
 }

@@ -1,32 +1,18 @@
 'use client'
 
-import { useState, useEffect, useCallback, type ReactNode } from 'react'
+import { useCallback, useEffect, type ReactNode } from 'react'
 import { ThemeContext } from '@/hooks/useTheme'
 
-type Theme = 'dark' | 'light'
-
+/**
+ * The site has one theme: the dark deck theme in app/skin.css.
+ * The context stays so anything reading useTheme() keeps working; the toggle does nothing.
+ */
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>('light')
-
   useEffect(() => {
-    const stored = localStorage.getItem('theme') as Theme | null
-    const initial = stored === 'dark' ? 'dark' : 'light'
-    document.documentElement.setAttribute('data-theme', initial)
-    queueMicrotask(() => setTheme(initial))
+    document.documentElement.setAttribute('data-theme', 'dark')
   }, [])
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => {
-      const next: Theme = prev === 'dark' ? 'light' : 'dark'
-      localStorage.setItem('theme', next)
-      document.documentElement.setAttribute('data-theme', next)
-      return next
-    })
-  }, [])
+  const toggleTheme = useCallback(() => {}, [])
 
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  )
+  return <ThemeContext.Provider value={{ theme: 'dark', toggleTheme }}>{children}</ThemeContext.Provider>
 }

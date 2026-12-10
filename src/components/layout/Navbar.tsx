@@ -2,8 +2,7 @@
 
 import { useState, useEffect, type ReactNode } from 'react'
 import Link from 'next/link'
-import { Sun, Moon, Menu, X, ChevronDown } from 'lucide-react'
-import { useTheme } from '@/hooks/useTheme'
+import { Menu, X, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { BrandMark } from '@/components/brand/BrandMark'
 import { useQuestionnaireStore } from '@/store/questionnaireStore'
@@ -37,7 +36,6 @@ const companyLinks = [
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://app.dpdpconsultancy.in/'
 
 export function Navbar() {
-  const { theme, toggleTheme } = useTheme()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [openMenu, setOpenMenu] = useState<string | null>(null)
@@ -133,13 +131,6 @@ export function Navbar() {
             </div>
 
             <div className="hidden items-center gap-3 lg:flex">
-              <button
-                onClick={toggleTheme}
-                className="rounded-lg p-2 text-muted-foreground hover:bg-secondary/50 hover:text-foreground"
-                aria-label="Toggle theme"
-              >
-                {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-              </button>
               <a href={APP_URL} className="btn-secondary text-sm">
                 Login
               </a>
@@ -194,13 +185,6 @@ export function Navbar() {
               </Link>
             ))}
             <div className="mt-auto flex flex-col gap-3 pt-8">
-              <button
-                onClick={toggleTheme}
-                className="flex items-center gap-2 px-2 py-2 text-sm text-muted-foreground"
-              >
-                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-                {theme === 'dark' ? 'Light mode' : 'Dark mode'}
-              </button>
               <a href={APP_URL} className="btn-secondary text-sm" onClick={() => setMobileOpen(false)}>
                 Login
               </a>

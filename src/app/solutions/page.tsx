@@ -192,7 +192,7 @@ export default function SolutionsPage() {
               className={cn(
                 'px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200',
                 activeFilter === industry
-                  ? 'bg-primary text-white shadow-glow'
+                  ? 'bg-primary text-primary-foreground shadow-glow'
                   : 'bg-[var(--glass-bg)] backdrop-blur-sm border border-[var(--glass-border)] text-muted-foreground hover:text-foreground hover:border-primary/30'
               )}
             >

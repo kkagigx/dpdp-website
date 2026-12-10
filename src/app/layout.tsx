@@ -128,10 +128,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#0c0f1a' },
-    { media: '(prefers-color-scheme: light)', color: '#fafafa' },
-  ],
+  themeColor: '#151d2a',
 }
 
 export default function RootLayout({
@@ -142,13 +139,13 @@ export default function RootLayout({
   const consentApiUrl = getBuildTimeConsentApiUrl() || ''
 
   return (
-    <html lang="en-IN" suppressHydrationWarning data-scroll-behavior="smooth" data-theme="light" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en-IN" suppressHydrationWarning data-scroll-behavior="smooth" data-theme="dark" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <head>
         <Script
           id="theme-init"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();`,
+            __html: `(function(){try{document.documentElement.setAttribute('data-theme','dark');localStorage.removeItem('theme');}catch(e){}})();`,
           }}
         />
         {consentApiUrl ? (
