@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/Button'
 import type { AnalysisResult } from '@/lib/privacy-pitstop/types'
 import { privacyQualityScore, qualityRatingText } from '@/lib/privacy-pitstop/score-display'
 import { ScanProgressLoader } from '@/components/ui/ScanProgressLoader'
+import { saveLastWebsiteScan } from '@/lib/last-website-scan'
 import { DiscussWithLlmSection } from '@/components/ui/DiscussWithLlmSection'
 
 /* ─── constants ────────────────────────────────────────────── */
@@ -296,6 +297,7 @@ function PrivacyPitstopPageInner() {
 
       setLeaderboardFullResults(prev => ({ ...prev, [cleanDomain]: analysisData }))
       loadLeaderboard()
+      saveLastWebsiteScan(analysisData)
 
       setActiveStep(ANALYSIS_STEPS.length - 1)
       timersRef.current.push(

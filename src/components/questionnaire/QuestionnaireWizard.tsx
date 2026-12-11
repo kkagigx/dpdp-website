@@ -15,6 +15,8 @@ import { PrioritiesStep } from './steps/PrioritiesStep'
 import { SupportTypeStep } from './steps/SupportTypeStep'
 import { ScanLaunchStep } from './steps/ScanLaunchStep'
 import { ConsentStep } from './steps/ConsentStep'
+import { PriorScanStep } from './steps/PriorScanStep'
+import { loadLastWebsiteScan, type LastWebsiteScan } from '@/lib/last-website-scan'
 import { ResultsView } from './ResultsView'
 import { usePersistedQuestionnaireState } from '@/hooks/usePersistedQuestionnaireState'
 import { useQuestionnaireStore } from '@/store/questionnaireStore'
@@ -79,6 +81,12 @@ export function QuestionnaireWizard() {
   const [isFinalizing, setIsFinalizing] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
   const [isScanning, setIsScanning] = useState(false)
+  // A scan the visitor already ran on Privacy Exposed or Privacy Pitstop, offered instead of a new one.
+  const [priorScan, setPriorScan] = useState<LastWebsiteScan | null>(null)
+  const [scanAnother, setScanAnother] = useState(false)
+  useEffect(() => {
+    queueMicrotask(() => setPriorScan(loadLastWebsiteScan()))
+  }, [])
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const target = e.currentTarget
@@ -282,6 +290,17 @@ export function QuestionnaireWizard() {
     })
   }
 
+  /** Reuse the earlier scan: no new scan, straight to the questions about the company. */
+  const handleUsePriorScan = () => {
+    if (!priorScan) return
+    updateState({
+      wantsScan: false,
+      formData: { ...formData, wantsScan: false, websiteUrl: `https://${priorScan.domain}` },
+      direction: 1,
+      currentStep: 1,
+    })
+  }
+
   const handleSkipScan = () => {
     updateState({
       wantsScan: false,
@@ -353,6 +372,15 @@ export function QuestionnaireWizard() {
   const renderStep = () => {
     switch (currentStep) {
       case 0:
+        if (priorScan && !scanAnother) {
+          return (
+            <PriorScanStep
+              scan={priorScan}
+              onUseScan={handleUsePriorScan}
+              onScanAnother={() => setScanAnother(true)}
+            />
+          )
+        }
         return (
           <ScanLaunchStep
             values={{
@@ -389,7 +417,13 @@ export function QuestionnaireWizard() {
           />
         )
       case 8:
-        return <ResultsView responses={formData} scanResult={scanResult || undefined} />
+        return (
+          <ResultsView
+            responses={formData}
+            scanResult={scanResult || undefined}
+            priorScan={!scanResult && priorScan && formData.websiteUrl === `https://${priorScan.domain}` ? priorScan : undefined}
+          />
+        )
       default:
         return null
     }
@@ -411,8 +445,8 @@ export function QuestionnaireWizard() {
       </div>
 
       {/* Scan status bar */}
-      {wantsScan && scanId && currentStep > 0 && (
-        <div className="w-full bg-secondary/30 pl-6 pr-12 py-2 border-b border-border flex items-center justify-between text-xs sm:text-sm">
+      {wantsScan && scanId && currentStep > 0 && currentStep < 8 && (
+        <div className="w-full bg-secondary/30 pl-6 pr-14 py-2 border-b border-border flex items-center justify-between text-xs sm:text-sm">
           <div className="flex items-center gap-2">
             <div className={`h-2 w-2 rounded-full ${scanDone ? 'bg-success' : 'bg-primary animate-pulse'}`} />
             <span className="text-muted-foreground">

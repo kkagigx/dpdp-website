@@ -9,7 +9,7 @@ import { SUITE } from './content'
 
 const enter = (delay: number) => ({ animationDelay: `${delay}s` })
 
-/** The four products a first-time visitor is most likely to start with; all six follow in the next section. */
+/** The four products a first-time visitor is most likely to start with; the full list follows in the next section. */
 const HERO_PRODUCTS = ['Privacy Exposed', 'Consent Cockpit', 'Privacy Runway', 'Cloud Guardrail']
 
 /** Hero: what we build, and the two free ways to start (Privacy Exposed scan, Start Assessment). */
@@ -52,24 +52,35 @@ export function BoardHero() {
           </div>
         </aside>
 
-        <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] [&>*]:min-w-0">
+        <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-20 [&>*]:min-w-0">
           <div>
             <p className="hero-enter text-sm font-medium text-primary" style={enter(0.05)}>
               Privacy Auto Pilot for India’s DPDP Act, 2023
             </p>
+            {/* Two clean lines: the subject in white, the promise in the deck's teal. */}
             <h1
-              className="hero-enter mt-4 text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] text-foreground sm:text-6xl"
+              className="hero-enter mt-4 text-[clamp(2rem,3.4vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-foreground"
               style={enter(0.1)}
             >
-              DPDP compliance you can <span className="gradient-text">prove</span>, not just promise.
+              <span className="block">Be DPDP compliant.</span>
+              <span className="relative inline-block pb-1.5">
+                <span className="gradient-text">And prove it.</span>
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[hsl(var(--gradient-start))] via-[hsl(var(--gradient-end))] to-transparent opacity-70"
+                />
+              </span>
             </h1>
-            <p className="hero-enter mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground" style={enter(0.18)}>
-              We build the products that find your personal data, manage consent and keep the evidence, so your company
-              is ready when the Data Protection Board asks.
+            <p className="hero-enter mt-5 max-w-[34rem] text-base leading-relaxed text-muted-foreground sm:text-[1.0625rem]" style={enter(0.18)}>
+              India’s Digital Personal Data Protection (DPDP) Act sets the rules for how every company collects and uses
+              personal data. We help you follow them:{' '}
+              <span className="text-foreground">
+                find the personal data you hold, ask for consent the right way, and keep the records that show you did.
+              </span>
             </p>
 
             {/* Try it free: the two free tools in one place (Privacy Exposed scan and Start Assessment). */}
-            <div id="try-free" className="hero-enter mt-8 max-w-xl scroll-mt-24" style={enter(0.26)}>
+            <div id="try-free" className="hero-enter mt-8 max-w-[34rem] scroll-mt-24" style={enter(0.26)}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-foreground">Try it free</p>
                 <div role="tablist" aria-label="Free tools" className="grid w-full grid-cols-2 rounded-full border border-border bg-card p-1 text-xs sm:inline-grid sm:w-auto">
@@ -130,12 +141,12 @@ export function BoardHero() {
           </div>
 
           {/* The product line-up at a glance; the full cards follow in the next section. */}
-          <div className="hero-enter" style={enter(0.2)}>
+          <div className="hero-enter lg:pt-9" style={enter(0.2)}>
             <div className="ledger-panel rounded-3xl border border-border bg-card/80 p-5 backdrop-blur sm:p-6">
               <div className="flex items-baseline justify-between">
                 <p className="text-sm font-semibold text-foreground">Privacy Auto Pilot</p>
                 <a href="#products" className="text-xs font-semibold text-primary hover:underline">
-                  See all six products
+                  See all products
                 </a>
               </div>
               <ul className="mt-4 space-y-2">
@@ -144,7 +155,7 @@ export function BoardHero() {
                     <Link
                       href={p.href ?? '#products'}
                       className={cn(
-                        'flex items-center justify-between gap-4 rounded-xl border px-4 py-3 transition-colors hover:border-primary/60',
+                        'flex items-center justify-between gap-4 rounded-xl border px-4 py-2.5 transition-colors hover:border-primary/60',
                         p.featured ? 'border-primary/60 bg-primary/10' : 'border-border-subtle bg-background/50',
                       )}
                     >
@@ -155,7 +166,7 @@ export function BoardHero() {
                       <span
                         className={cn(
                           'shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold',
-                          p.status === 'Coming'
+                          !p.status.includes('Live')
                             ? 'border-border text-muted-foreground'
                             : 'border-primary/50 bg-primary/10 text-primary',
                         )}

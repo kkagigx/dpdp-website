@@ -25,8 +25,8 @@ export function QuestionnaireModal() {
       <DialogContent
         className={cn(
           // Column layout so the wizard takes the dialog's height and scrolls inside it on short screens.
-          'flex max-h-[90dvh] w-full flex-col overflow-hidden p-0',
-          'max-w-2xl',
+          'flex max-h-[90dvh] w-[calc(100vw-2rem)] flex-col overflow-hidden p-0',
+          'max-w-2xl transition-[max-width] duration-300 has-[[data-results-view]]:max-w-5xl',
         )}
         aria-describedby={undefined}
       >

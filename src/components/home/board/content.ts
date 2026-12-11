@@ -71,7 +71,7 @@ export const SUITE: SuiteProduct[] = [
     group: 'Inside',
     name: 'Consent Cockpit',
     tagline: 'Consent, notices and rights requests',
-    status: 'Live · Free plan',
+    status: 'Live',
     body: 'End-to-end consent management: notices, purpose-wise consent, withdrawal and proof of every choice.',
     href: '/consent-management',
     featured: true,
@@ -80,9 +80,16 @@ export const SUITE: SuiteProduct[] = [
     group: 'Inside',
     name: 'Cloud Guardrail',
     tagline: 'Safeguards for your cloud',
-    status: 'Live on AWS',
-    body: 'Data sovereignty and safeguards for your cloud. AWS checks today; Azure, GCP and Kubernetes next.',
+    status: 'Live',
+    body: 'Data sovereignty and safeguards for your cloud: storage, access and identities checked against your DPDP duties.',
     href: '/infra-posture',
+  },
+  {
+    group: 'Inside',
+    name: 'AI Governance',
+    tagline: 'Oversight for AI models and decisions',
+    status: 'In development',
+    body: 'Oversight for AI models and automated decisions: the personal data they use, the consent behind it, and the evidence.',
   },
   {
     group: "In people's hands",
@@ -247,9 +254,9 @@ export const FAQ_CONSENT: DpdpFaqItem[] = [
       'Publish a clear privacy notice, ask for consent before any non-essential tracking or marketing starts, make withdrawal one click, show a contact for privacy questions and give people a grievance route. Start with a free Privacy Exposed scan to see what your website does today.',
   },
   {
-    question: 'Is there a free consent management platform for Indian businesses?',
+    question: 'What does a consent management platform do for DPDP compliance?',
     answer:
-      'Yes. Consent Cockpit Free covers consent, preferences, privacy notices and rights requests for your public-facing domain, at no cost and with no card. Paid plans add your systems, vendors and evidence at scale.',
+      'It shows people a clear notice, asks for consent purpose by purpose, lets them withdraw as easily as they agreed, handles their rights requests, and keeps proof of every choice with the notice version they saw. Consent Cockpit does this for your websites and apps.',
   },
   {
     question: 'Is a cookie consent banner enough for DPDP compliance?',
@@ -279,7 +286,7 @@ export const FAQ_CONSENT: DpdpFaqItem[] = [
   {
     question: 'What should Indian businesses look for in a consent platform?',
     answer:
-      'Look for a platform built for the DPDP Act: notices in English and Indian languages, consent by purpose, one-click withdrawal, rights requests, proof of every choice with the notice version, and the option to keep data in your own environment. Consent Cockpit does all of this and has a free plan.',
+      'Look for a platform built for the DPDP Act: notices in English and Indian languages, consent by purpose, one-click withdrawal, rights requests, proof of every choice with the notice version, and the option to keep data in your own environment. Consent Cockpit does all of this.',
   },
 ]
 
@@ -295,7 +302,7 @@ export const HOME_BOARD_FAQS: DpdpFaqItem[] = [
   pick(FAQ_ACT, 'Does the DPDP Act apply to startups'),
   pick(FAQ_CONSENT, 'Is a cookie consent banner enough'),
   pick(FAQ_CONSENT, 'How can a company prove customer consent'),
-  pick(FAQ_CONSENT, 'Is there a free consent management platform'),
+  pick(FAQ_CONSENT, 'What does a consent management platform do'),
 ]
 
 /* ---------- Story chapters ---------- */

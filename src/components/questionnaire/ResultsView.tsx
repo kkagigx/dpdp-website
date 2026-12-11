@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useMemo, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
@@ -12,6 +14,7 @@ import { EvidenceCard } from '@/components/ui/EvidenceCard'
 import { SectionMark } from '@/components/ui/SectionMark'
 import { generateRecommendations } from '@/lib/recommendation-logic'
 import { getConsultationHref, getRecommendationHref } from '@/lib/recommendation-links'
+import type { LastWebsiteScan } from "@/lib/last-website-scan";
 import { downloadReportPdfUrl, deliverScanReport } from '@/lib/api'
 import { useQuestionnaireStore } from '@/store/questionnaireStore'
 import type { QuestionnaireResponses, ScanResult, Recommendation } from '@/lib/types'
@@ -19,6 +22,8 @@ import type { QuestionnaireResponses, ScanResult, Recommendation } from '@/lib/t
 interface ResultsViewProps {
   responses: QuestionnaireResponses;
   scanResult?: ScanResult;
+  /** An earlier Privacy Exposed or Pitstop scan the visitor chose to reuse. */
+  priorScan?: LastWebsiteScan;
 }
 
 function ScoreRing({ score, grade }: { score: number; grade: string }) {
@@ -84,13 +89,14 @@ function RecommendationCard({
     <Card variant="outline" className="h-full hover:translate-y-0">
       <CardHeader>
         <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 shrink-0">
               <TypeIcon className="h-4 w-4 text-primary" />
             </div>
             <CardTitle className="text-base">{rec.title}</CardTitle>
           </div>
           <Badge
+            className="shrink-0 whitespace-nowrap"
             variant={
               rec.relevanceScore >= 8
                 ? "success"
@@ -273,7 +279,7 @@ function generateSummary(responses: QuestionnaireResponses, scanResult?: ScanRes
   return parts.join(" ");
 }
 
-export function ResultsView({ responses, scanResult }: ResultsViewProps) {
+export function ResultsView({ responses, scanResult, priorScan }: ResultsViewProps) {
   const router = useRouter()
   const { isModalOpen, closeModal } = useQuestionnaireStore()
 
@@ -355,7 +361,24 @@ export function ResultsView({ responses, scanResult }: ResultsViewProps) {
   )
 
   return (
-    <div className="mx-auto max-w-5xl space-y-12">
+    <div data-results-view className="mx-auto max-w-5xl space-y-10 sm:space-y-12">
+      {!hasScan && priorScan && (
+        <div className="flex flex-col gap-4 rounded-xl border border-primary/40 bg-primary/[0.06] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm text-muted-foreground">Your website scan</p>
+            <p className="break-all text-lg font-semibold text-foreground">{priorScan.domain}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Privacy quality {priorScan.qualityScore}/100 ({priorScan.qualityRating}) · {priorScan.totalFindings} findings
+            </p>
+          </div>
+          <Link
+            href={`/privacy-exposed?q=${encodeURIComponent(priorScan.domain)}`}
+            className="shrink-0 text-sm font-semibold text-primary underline underline-offset-4"
+          >
+            See the full scan
+          </Link>
+        </div>
+      )}
       {hasScan && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -363,11 +386,11 @@ export function ResultsView({ responses, scanResult }: ResultsViewProps) {
           transition={{ duration: 0.5 }}
           className="space-y-8"
         >
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground">Scan ledger</h2>
+          <h2 className="pr-10 text-2xl font-semibold tracking-tight text-foreground">Scan ledger</h2>
           <div className="flex flex-col items-center gap-8 sm:flex-row sm:items-start">
             <ScoreRing score={scanResult.overallScore} grade={scanResult.grade} />
-            <div className="flex-1 space-y-4">
-              <h3 className="font-semibold text-foreground">{scanResult.scannedUrl}</h3>
+            <div className="w-full min-w-0 flex-1 space-y-4">
+              <h3 className="break-all font-semibold text-foreground">{scanResult.scannedUrl}</h3>
               <p className="text-sm text-muted-foreground">
                 Penalty exposure: <span className="font-medium text-destructive">{scanResult.penaltyExposure}</span>
               </p>
@@ -459,7 +482,7 @@ export function ResultsView({ responses, scanResult }: ResultsViewProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: p3Delay }}
           >
-            <h2 className="mb-6 text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
+            <h2 className="mb-6 flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               <Star className="h-6 w-6 text-primary" /> Recommended products
             </h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -476,7 +499,7 @@ export function ResultsView({ responses, scanResult }: ResultsViewProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: p3Delay + 0.15 }}
           >
-            <h2 className="mb-6 text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
+            <h2 className="mb-6 flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               <Wrench className="h-6 w-6 text-primary" /> Recommended services
             </h2>
             <div className="grid gap-6 sm:grid-cols-2">
@@ -493,7 +516,7 @@ export function ResultsView({ responses, scanResult }: ResultsViewProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: p3Delay + 0.3 }}
           >
-            <h2 className="mb-6 text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
+            <h2 className="mb-6 flex items-center gap-2 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               <Package className="h-6 w-6 text-primary" /> Package offers
             </h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -552,7 +575,7 @@ export function ResultsView({ responses, scanResult }: ResultsViewProps) {
         <Button
           variant="primary"
           size="lg"
-          className="flex-1"
+          className="w-full sm:flex-1"
           onClick={() => {
             if (scanResult?.scanId) {
               void downloadReportPdfUrl(scanResult.scanId).then((url) => {
@@ -568,10 +591,10 @@ export function ResultsView({ responses, scanResult }: ResultsViewProps) {
         <Button
           variant="outline"
           size="lg"
-          className="flex-1 text-lg py-6"
+          className="w-full sm:flex-1"
           onClick={() => navigateTo(getConsultationHref())}
         >
-          <Calendar className="h-6 w-6 mr-2" />
+          <Calendar className="h-5 w-5 mr-2" />
           Book a Consultation
         </Button>
       </motion.div>

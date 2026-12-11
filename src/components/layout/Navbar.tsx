@@ -7,12 +7,13 @@ import { cn } from '@/lib/utils'
 import { BrandMark } from '@/components/brand/BrandMark'
 import { useQuestionnaireStore } from '@/store/questionnaireStore'
 
-// The six products, named exactly as on the homepage.
+// The products, named exactly as on the homepage.
 const platformLinks = [
   { href: '/privacy-exposed', label: 'Privacy Exposed', blurb: 'Free scan of what your website reveals', badge: 'Free' },
   { href: '/privacy-pitstop', label: 'Privacy Pitstop', blurb: 'Gap check and fix plan' },
   { href: '/data-discovery', label: 'Privacy Runway', blurb: 'Find and follow personal data' },
-  { href: '/consent-management', label: 'Consent Cockpit', blurb: 'Consent, notices and rights requests', badge: 'Free plan' },
+  { href: '/consent-management', label: 'Consent Cockpit', blurb: 'Consent, notices and rights requests' },
+  { href: '/products', label: 'AI Governance', blurb: 'Oversight for AI models and decisions', badge: 'In development' },
   { href: '/infra-posture', label: 'Cloud Guardrail', blurb: 'Safeguards for your cloud' },
   { href: '/products', label: 'Privacy Passport', blurb: 'One place for people to manage consent', badge: 'Coming' },
 ]
