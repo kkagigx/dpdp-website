@@ -53,7 +53,7 @@ export default function ConsentManagementPage() {
     <div className="min-h-screen bg-background">
       <SectionWrapper className="pb-10 pt-32 md:pt-40">
         <div className="max-w-3xl">
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Consent management</p>
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Consent Cockpit</p>
           <h1 className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl">Consent the DPDP Act will accept</h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
             From the first notice to a withdrawal that reaches your vendors, one platform covers every consent duty

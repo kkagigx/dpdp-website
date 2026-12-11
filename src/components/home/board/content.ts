@@ -35,6 +35,7 @@ export const PENALTIES = [
 export type SuiteProduct = {
   group: 'Outside in' | 'Inside' | "In people's hands"
   name: string
+  tagline: string
   status: string
   body: string
   href?: string
@@ -45,6 +46,7 @@ export const SUITE: SuiteProduct[] = [
   {
     group: 'Outside in',
     name: 'Privacy Exposed',
+    tagline: 'Free scan of what your website reveals',
     status: 'Free · Live',
     body: 'A real-time public scan of what your website reveals: notices, cookies, trackers and banners.',
     href: '/privacy-exposed',
@@ -52,6 +54,7 @@ export const SUITE: SuiteProduct[] = [
   {
     group: 'Outside in',
     name: 'Privacy Pitstop',
+    tagline: 'Gap check and fix plan',
     status: 'Live',
     body: 'Protects the company from the outside in: outside-in checks, a guided review, a gap register and a fix plan.',
     href: '/privacy-pitstop',
@@ -59,6 +62,7 @@ export const SUITE: SuiteProduct[] = [
   {
     group: 'Inside',
     name: 'Privacy Runway',
+    tagline: 'Find and follow personal data',
     status: 'Live',
     body: 'Data lineage for data discovery: follow personal data from source to destination, then retain or erase it with proof.',
     href: '/data-discovery',
@@ -66,6 +70,7 @@ export const SUITE: SuiteProduct[] = [
   {
     group: 'Inside',
     name: 'Consent Cockpit',
+    tagline: 'Consent, notices and rights requests',
     status: 'Live · Free plan',
     body: 'End-to-end consent management: notices, purpose-wise consent, withdrawal and proof of every choice.',
     href: '/consent-management',
@@ -74,6 +79,7 @@ export const SUITE: SuiteProduct[] = [
   {
     group: 'Inside',
     name: 'Cloud Guardrail',
+    tagline: 'Safeguards for your cloud',
     status: 'Live on AWS',
     body: 'Data sovereignty and safeguards for your cloud. AWS checks today; Azure, GCP and Kubernetes next.',
     href: '/infra-posture',
@@ -81,6 +87,7 @@ export const SUITE: SuiteProduct[] = [
   {
     group: "In people's hands",
     name: 'Privacy Passport',
+    tagline: 'One place for people to manage consent',
     status: 'Coming',
     body: 'For Data Principals: one place to see, change and withdraw every consent, and raise rights requests.',
   },
@@ -276,7 +283,20 @@ export const FAQ_CONSENT: DpdpFaqItem[] = [
   },
 ]
 
-export const HOME_BOARD_FAQS: DpdpFaqItem[] = [...FAQ_ACT, ...FAQ_CONSENT]
+/** The six questions a first-time visitor asks most; also published as FAQ structured data. */
+const pick = (list: DpdpFaqItem[], q: string) => list.find((f) => f.question.startsWith(q)) as DpdpFaqItem
+
+/** Questions about Consent Managers, for the /consent-manager page. */
+export const CONSENT_MANAGER_FAQS: DpdpFaqItem[] = FAQ_CONSENT.filter((f) => /Consent Manager/.test(f.question))
+
+export const HOME_BOARD_FAQS: DpdpFaqItem[] = [
+  pick(FAQ_ACT, 'What is the DPDP Act'),
+  pick(FAQ_ACT, 'What is the maximum penalty'),
+  pick(FAQ_ACT, 'Does the DPDP Act apply to startups'),
+  pick(FAQ_CONSENT, 'Is a cookie consent banner enough'),
+  pick(FAQ_CONSENT, 'How can a company prove customer consent'),
+  pick(FAQ_CONSENT, 'Is there a free consent management platform'),
+]
 
 /* ---------- Story chapters ---------- */
 
@@ -291,6 +311,7 @@ export const CHAPTERS = [
   { id: 'free-journey', label: 'Start free' },
   { id: 'consent-manager', label: 'Consent Manager' },
   { id: 'faq', label: 'Answers' },
+  { id: 'contact', label: 'Contact us' },
 ] as const
 
 export type WallQuestion = { q: string; product: string; href: string; answer: string }

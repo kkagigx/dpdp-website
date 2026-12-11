@@ -1,7 +1,7 @@
 /*
  * Site theme, taken from the DPDP Cyber Legal Consultancy business deck
  * (DPDP_Business_One_Pager_V2_0): slate-navy surfaces, teal-outlined panels with a soft glow,
- * mint-teal highlights and actions, and a faint blueprint grid with cyan glows and darker corners.
+ * mint-teal highlights and actions, and soft cyan glows with darker corners.
  * This is the only theme: it applies whatever data-theme says, so the old blue brand theme and the
  * light theme no longer show. The logo red stays as a sparing warning accent.
  *
@@ -64,9 +64,6 @@ html:root[data-theme] {
     radial-gradient(at 80% 0%, hsl(173 66% 60% / 0.10) 0px, transparent 50%),
     radial-gradient(at 0% 60%, hsl(188 62% 50% / 0.06) 0px, transparent 50%);
 
-  /* Blueprint grid: fine 32px lines, stronger every 160px. */
-  --skin-grid-fine: hsl(190 60% 62% / 0.03);
-  --skin-grid-major: hsl(190 60% 62% / 0.06);
 }
 
 body {
@@ -92,7 +89,7 @@ body {
 }
 
 /*
- * Backdrop: the grid, a cyan glow top right, a teal glow left, and darker corners. It sits over the page
+ * Backdrop: a cyan glow top right, a teal glow left, and darker corners. It sits over the page
  * sections (most paint a solid background), under the navbar and dialogs, and never takes clicks.
  */
 body::before {
@@ -104,19 +101,8 @@ body::before {
   background-image:
     radial-gradient(ellipse 120% 110% at 50% 45%, transparent 62%, hsl(222 45% 4% / 0.28) 100%),
     radial-gradient(ellipse 55% 45% at 88% 8%, hsl(178 70% 55% / 0.08), transparent 62%),
-    radial-gradient(ellipse 45% 40% at 0% 65%, hsl(188 70% 50% / 0.05), transparent 62%),
-    linear-gradient(var(--skin-grid-major) 1px, transparent 1px),
-    linear-gradient(90deg, var(--skin-grid-major) 1px, transparent 1px),
-    linear-gradient(var(--skin-grid-fine) 1px, transparent 1px),
-    linear-gradient(90deg, var(--skin-grid-fine) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    160px 160px,
-    160px 160px,
-    32px 32px,
-    32px 32px;
+    radial-gradient(ellipse 45% 40% at 0% 65%, hsl(188 70% 50% / 0.05), transparent 62%);
+  background-size: 100% 100%;
 }
 
 @media print {

@@ -7,17 +7,14 @@ import { cn } from '@/lib/utils'
 import { BrandMark } from '@/components/brand/BrandMark'
 import { useQuestionnaireStore } from '@/store/questionnaireStore'
 
+// The six products, named exactly as on the homepage.
 const platformLinks = [
-  { href: '/cookie-consent', label: 'Cookie consent', blurb: 'Two banner layouts now. More can be added.' },
-  { href: '/policy-notice', label: 'Policy and notice', blurb: 'Privacy notice and cookie policy. More types can be added.' },
-  { href: '/consent-management', label: 'Consent lifecycle', blurb: 'Purpose grant, withdrawal, receipt' },
-  { href: '/products#dsar-platform', label: 'DSAR and rights', blurb: 'Access, correction, erasure' },
-  { href: '/data-discovery', label: 'Data discovery', blurb: 'Inventory of systems and fields' },
-  { href: '/data-lineage', label: 'Data lineage', blurb: 'How data moved, and what is still unknown' },
-  { href: '/infra-posture', label: 'Infra posture', blurb: 'Cloud and code, seen as a privacy duty' },
-  { href: '/products#processor-governance', label: 'Vendor governance', blurb: 'Registry and downstream action' },
-  { href: '/products#trustscope', label: 'Scanner', blurb: 'Public-site posture' },
-  { href: '/products#ai-assistant', label: 'AI assistant', blurb: 'Guidance grounded in the Act and Rules' },
+  { href: '/privacy-exposed', label: 'Privacy Exposed', blurb: 'Free scan of what your website reveals', badge: 'Free' },
+  { href: '/privacy-pitstop', label: 'Privacy Pitstop', blurb: 'Gap check and fix plan' },
+  { href: '/data-discovery', label: 'Privacy Runway', blurb: 'Find and follow personal data' },
+  { href: '/consent-management', label: 'Consent Cockpit', blurb: 'Consent, notices and rights requests', badge: 'Free plan' },
+  { href: '/infra-posture', label: 'Cloud Guardrail', blurb: 'Safeguards for your cloud' },
+  { href: '/products', label: 'Privacy Passport', blurb: 'One place for people to manage consent', badge: 'Coming' },
 ]
 
 const resourceLinks = [
@@ -68,18 +65,34 @@ export function Navbar() {
                 onOpen={() => setOpenMenu('platform')}
                 onClose={() => setOpenMenu(null)}
               >
-                <div className="grid w-[36rem] grid-cols-2 gap-1 p-3">
-                  {platformLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="rounded-lg px-3 py-2 hover:bg-secondary/60"
-                      onClick={() => setOpenMenu(null)}
-                    >
-                      <p className="text-sm font-medium text-foreground">{link.label}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">{link.blurb}</p>
-                    </Link>
-                  ))}
+                <div className="w-[36rem] p-3">
+                  <div className="grid grid-cols-2 gap-1">
+                    {platformLinks.map((link) => (
+                      <Link
+                        key={link.label}
+                        href={link.href}
+                        className="rounded-lg px-3 py-2 hover:bg-secondary/60"
+                        onClick={() => setOpenMenu(null)}
+                      >
+                        <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                          {link.label}
+                          {link.badge ? (
+                            <span className="rounded-full border border-primary/40 px-1.5 py-px text-[10px] font-semibold text-primary">
+                              {link.badge}
+                            </span>
+                          ) : null}
+                        </p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{link.blurb}</p>
+                      </Link>
+                    ))}
+                  </div>
+                  <Link
+                    href="/products"
+                    className="mt-2 flex items-center justify-between rounded-lg border-t border-border px-3 pb-1 pt-3 text-xs font-semibold text-primary hover:underline"
+                    onClick={() => setOpenMenu(null)}
+                  >
+                    See all products and features
+                  </Link>
                 </div>
               </Mega>
               <Link href="/solutions" className="px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">
@@ -166,8 +179,9 @@ export function Navbar() {
             </div>
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Platform</p>
             {platformLinks.map((link) => (
-              <Link key={link.href} href={link.href} onClick={() => setMobileOpen(false)} className="px-2 py-2 text-sm text-muted-foreground">
+              <Link key={link.label} href={link.href} onClick={() => setMobileOpen(false)} className="px-2 py-2 text-sm text-muted-foreground">
                 {link.label}
+                {link.badge ? <span className="ml-2 text-xs text-primary">{link.badge}</span> : null}
               </Link>
             ))}
             <Link href="/solutions" onClick={() => setMobileOpen(false)} className="mt-4 px-2 py-2 text-sm">Industries</Link>

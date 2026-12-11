@@ -8,7 +8,7 @@ export function SuiteGrid() {
     <section id="products" className="scroll-mt-20 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          label="Chapter 5 · Our products"
+          label="Our products"
           title="Six products that turn privacy into proof."
           intro="Privacy Auto Pilot covers how outsiders see you, what happens inside your systems and what the people you serve control. Five products are live today."
         >
@@ -42,7 +42,7 @@ export function SuiteGrid() {
                 <h3 className="mt-6 text-xl font-semibold tracking-tight text-foreground">{p.name}</h3>
                 <p className="mt-2 flex-1 leading-relaxed text-muted-foreground">{p.body}</p>
                 {p.featured ? (
-                  <span className="mt-5 text-sm font-semibold text-primary">Get Consent Cockpit Free</span>
+                  <span className="mt-5 text-sm font-semibold text-primary">Free plan available</span>
                 ) : null}
               </>
             )
@@ -56,7 +56,7 @@ export function SuiteGrid() {
               <li key={p.name}>
                 {p.href ? (
                   <Link
-                    href={p.featured ? '#cockpit-free' : p.href}
+                    href={p.href}
                     className={cn(base, 'hover:border-primary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60')}
                   >
                     {inner}

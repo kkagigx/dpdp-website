@@ -23,7 +23,7 @@ export default function InfraPosturePage() {
   return (
     <ProductLanding
       current="/infra-posture"
-      eyebrow="Platform"
+      eyebrow="Cloud Guardrail"
       title="Infrastructure posture"
       lead="See cloud and code the way a privacy duty sees them: storage left open, identities that can reach personal data, and repositories that leak identifiers. AWS, Azure, GCP, and Kubernetes today. More estates can be added."
       nodes={infraNodes}

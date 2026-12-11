@@ -8,8 +8,6 @@ import { SmoothScrollProvider } from '@/providers/SmoothScrollProvider'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { QuestionnaireModal } from '@/components/questionnaire/QuestionnaireModal'
-import { FloatingBlob } from '@/components/questionnaire/FloatingBlob'
-import { PrivacyPitstopCallout } from '@/components/ui/PrivacyPitstopCallout'
 import { AgigxSdkScripts } from '@/components/consent/AgigxSdkScripts'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { SITE_URL } from '@/lib/site-url'
@@ -166,8 +164,6 @@ export default function RootLayout({
             <main className="min-h-screen">{children}</main>
             <Footer />
             <QuestionnaireModal />
-            <FloatingBlob />
-            <PrivacyPitstopCallout />
             <GoogleAnalytics />
           </SmoothScrollProvider>
         </ThemeProvider>

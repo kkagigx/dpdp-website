@@ -40,7 +40,7 @@ export function ConsentManagerSection() {
           <div className="max-w-3xl">
             <p className="flex items-center gap-2 text-sm font-medium text-primary">
               <span className="h-2 w-2 rounded-full bg-primary motion-safe:animate-pulse" aria-hidden />
-              Chapter 8 · Consent Manager registration, open now
+              Consent Manager registration, open now
             </p>
             <h2 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-foreground sm:text-[2.6rem]">
               Become a registered Consent Manager while the window is open.
@@ -91,7 +91,7 @@ export function ConsentManagerSection() {
         </div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <div className="rounded-3xl border border-border bg-card p-6 sm:p-7">
+          <div id="eligibility" className="scroll-mt-24 rounded-3xl border border-border bg-card p-6 sm:p-7">
             <h3 className="text-xl font-semibold text-foreground">Check your eligibility in 20 seconds</h3>
             <ul className="mt-5 space-y-2.5">
               {ELIGIBILITY.map((item, i) => (

@@ -2,13 +2,12 @@ import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import type { DpdpFaqItem } from '@/lib/dpdp-faqs'
 import { SectionHeading } from './SectionHeading'
-import { FAQ_ACT, FAQ_CONSENT } from './content'
+import { HOME_BOARD_FAQS } from './content'
 
-function FaqColumn({ title, items, openFirst }: { title: string; items: DpdpFaqItem[]; openFirst?: boolean }) {
+function FaqColumn({ items, openFirst }: { items: DpdpFaqItem[]; openFirst?: boolean }) {
   return (
     <div>
-      <h3 className="text-sm font-semibold text-primary">{title}</h3>
-      <div className="mt-3 border-t border-border">
+      <div className="border-t border-border">
         {items.map((f, i) => (
           <details key={f.question} open={openFirst && i === 0} className="group border-b border-border">
             <summary className="flex cursor-pointer list-none items-start justify-between gap-4 py-4 text-left font-semibold text-foreground marker:hidden [&::-webkit-details-marker]:hidden">
@@ -28,7 +27,7 @@ export function BoardFaq() {
     <section id="faq" className="scroll-mt-24 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          label="Answers to the questions we hear most"
+          label="Questions"
           title="DPDP questions, answered plainly."
           intro="The DPDP Act, 2023 and the DPDP Rules, 2025 in plain English, with the section behind every answer."
         >
@@ -39,9 +38,9 @@ export function BoardFaq() {
             Ask a DPDP expert
           </Link>
         </SectionHeading>
-        <div className="mt-12 grid gap-10 lg:grid-cols-2">
-          <FaqColumn title="The DPDP Act and Rules" items={FAQ_ACT} openFirst />
-          <FaqColumn title="Consent Cockpit and Consent Managers" items={FAQ_CONSENT} />
+        <div className="mt-12 grid gap-x-10 lg:grid-cols-2">
+          <FaqColumn items={HOME_BOARD_FAQS.slice(0, 3)} openFirst />
+          <FaqColumn items={HOME_BOARD_FAQS.slice(3)} />
         </div>
       </div>
     </section>

@@ -2,6 +2,12 @@ import { cn } from '@/lib/utils'
 import { SectionHeading } from './SectionHeading'
 import { PATCHWORK } from './content'
 
+const FACTS = [
+  { value: 'Up to ₹250 crore', label: 'The maximum penalty for failing to protect personal data (Sec 8(5)).' },
+  { value: '13 May 2027', label: 'When most duties under the DPDP Rules, 2025 apply to every company.' },
+  { value: 'Proof is on you', label: 'The company must prove that notice was given and consent was obtained (Sec 6(10)).' },
+] as const
+
 const TILT = ['-rotate-2', 'rotate-1', 'rotate-3', '-rotate-1', 'rotate-2', '-rotate-3', 'rotate-1', '-rotate-2', 'rotate-2']
 
 function Tile({ label, kind, i }: { label: string; kind: (typeof PATCHWORK)[number]['kind']; i: number }) {
@@ -49,13 +55,22 @@ function Tile({ label, kind, i }: { label: string; kind: (typeof PATCHWORK)[numb
 /** Chapter 2: compliance today is a patchwork, not a living engine. */
 export function ThePatchwork() {
   return (
-    <section id="problem" className="scroll-mt-20 border-t border-border-subtle bg-background-secondary/60 pb-4 pt-20 md:pt-28">
+    <section id="problem" className="scroll-mt-20 border-y border-border-subtle bg-background-secondary/60 py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          label="Chapter 2 · The problem"
+          label="Why DPDP compliance matters"
           title="Compliance today is a patchwork quilt, not a living engine."
-          intro="Many tools. Many checklists. No single live source of truth. And the DPDP Act asks for proof, not paperwork."
+          intro="The DPDP Act applies to every company in India that handles personal data. Most still answer it with spreadsheets and PDFs, while the Act asks for proof, not paperwork."
         />
+
+        <dl className="mt-10 grid gap-4 sm:grid-cols-3">
+          {FACTS.map((f) => (
+            <div key={f.value} className="rounded-2xl border border-border bg-card p-5">
+              <dt className="text-3xl font-semibold tracking-tight text-foreground">{f.value}</dt>
+              <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.label}</dd>
+            </div>
+          ))}
+        </dl>
 
         <div className="mt-12 grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3" aria-label="Today’s scattered compliance artefacts">

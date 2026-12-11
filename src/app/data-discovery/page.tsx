@@ -31,7 +31,7 @@ export default function DataDiscoveryPage() {
       <SectionWrapper className="pb-8 pt-32 md:pt-40">
         <div className="max-w-2xl">
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Platform
+            Privacy Runway
           </p>
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
             See where personal data lives

@@ -5,39 +5,57 @@ import Link from 'next/link'
 import { useQuestionnaireStore } from '@/store/questionnaireStore'
 import { cn } from '@/lib/utils'
 import { ScanForm } from './ScanForm'
-import { WALL_QUESTIONS } from './content'
+import { SUITE } from './content'
 
 const enter = (delay: number) => ({ animationDelay: `${delay}s` })
 
-const NOTICE_TAGS = [
-  'Children’s data in an AI model',
-  'Cross-border data flows',
-  'No trace of consent',
-  'Vendor accountability unclear',
-]
+/** The four products a first-time visitor is most likely to start with; all six follow in the next section. */
+const HERO_PRODUCTS = ['Privacy Exposed', 'Consent Cockpit', 'Privacy Runway', 'Cloud Guardrail']
 
-/** Prologue: the night the notice arrives. Opens the homepage story. */
+/** Hero: what we build, and the two free ways to start (Privacy Exposed scan, Start Assessment). */
 export function BoardHero() {
-  const [picked, setPicked] = useState(0)
-  const q = WALL_QUESTIONS[picked]
   const openAssessment = () => useQuestionnaireStore.getState().openModal()
+  const [tool, setTool] = useState<'scan' | 'assess'>('scan')
 
   return (
-    <section id="story" className="relative scroll-mt-20 overflow-hidden pb-20 pt-24 md:pb-24 md:pt-28">
+    <section className="relative overflow-hidden pb-20 pt-24 md:pb-24 md:pt-28">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Link
-          href="#consent-manager"
-          className="hero-enter mb-10 inline-flex max-w-full items-center gap-3 rounded-full border border-amber-400/40 bg-amber-400/10 py-1.5 pl-1.5 pr-4 text-sm text-foreground transition-colors hover:bg-amber-400/15"
+        {/* Important notice: the first thing a visitor sees, under the navbar. */}
+        <aside
+          aria-label="Important: Consent Manager registration"
+          className="hero-enter mb-10 flex flex-col gap-3 rounded-2xl border border-amber-400/50 bg-[linear-gradient(90deg,hsl(40_95%_55%/0.16),hsl(40_95%_55%/0.05))] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
           style={enter(0)}
         >
-          <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-semibold text-slate-950">New</span>
-          <span className="truncate">Consent Manager registration is open. Check if your company qualifies.</span>
-        </Link>
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 shrink-0 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-slate-950">Important</span>
+            <p className="text-sm leading-relaxed text-foreground sm:text-base">
+              <span className="font-semibold">Consent Manager registration is now open.</span>
+              <span className="hidden sm:inline">
+                {' '}
+                Under the DPDP Rules, 2025, companies can apply to the Data Protection Board from 13 November 2026.
+              </span>
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <Link
+              href="/consent-manager"
+              className="font-semibold text-foreground underline decoration-amber-400/70 underline-offset-4 hover:decoration-amber-400"
+            >
+              What is a Consent Manager?
+            </Link>
+            <Link
+              href="/consent-manager#eligibility"
+              className="inline-flex h-9 items-center rounded-lg bg-amber-400 px-3.5 font-semibold sm:h-10 sm:px-4 text-slate-950 transition-colors hover:bg-amber-300"
+            >
+              Check if you qualify
+            </Link>
+          </div>
+        </aside>
 
-        <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
+        <div className="grid items-center gap-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] [&>*]:min-w-0">
           <div>
-            <p className="hero-enter text-sm font-medium text-amber-300" style={enter(0.05)}>
-              India’s DPDP Act, 2023 · Most duties apply from 13 May 2027
+            <p className="hero-enter text-sm font-medium text-primary" style={enter(0.05)}>
+              Privacy Auto Pilot for India’s DPDP Act, 2023
             </p>
             <h1
               className="hero-enter mt-4 text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] text-foreground sm:text-6xl"
@@ -46,82 +64,108 @@ export function BoardHero() {
               DPDP compliance you can <span className="gradient-text">prove</span>, not just promise.
             </h1>
             <p className="hero-enter mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground" style={enter(0.18)}>
-              We help Indian companies turn the DPDP Act into working consent, controlled data and audit-ready
-              evidence. Find out where you stand with a free scan of your website.
+              We build the products that find your personal data, manage consent and keep the evidence, so your company
+              is ready when the Data Protection Board asks.
             </p>
 
-            <div className="hero-enter mt-8" style={enter(0.26)}>
-              <ScanForm />
-              <p className="mt-3 text-sm text-muted-foreground">
-                Free · About 90 seconds · No login · Checked against the DPDP Act, 2023
-              </p>
-            </div>
+            {/* Try it free: the two free tools in one place (Privacy Exposed scan and Start Assessment). */}
+            <div id="try-free" className="hero-enter mt-8 max-w-xl scroll-mt-24" style={enter(0.26)}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-foreground">Try it free</p>
+                <div role="tablist" aria-label="Free tools" className="grid w-full grid-cols-2 rounded-full border border-border bg-card p-1 text-xs sm:inline-grid sm:w-auto">
+                  {(
+                    [
+                      ['scan', 'Scan my website'],
+                      ['assess', 'Assess my company'],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      role="tab"
+                      type="button"
+                      aria-selected={tool === id}
+                      aria-controls="try-free-panel"
+                      onClick={() => setTool(id)}
+                      className={cn(
+                        'whitespace-nowrap rounded-full px-3 py-1.5 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
+                        tool === id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-            <div className="hero-enter mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm" style={enter(0.32)}>
-              <button
-                type="button"
-                onClick={openAssessment}
-                className="font-semibold text-foreground underline decoration-primary/60 underline-offset-4 transition-colors hover:decoration-primary"
-              >
-                Start the free assessment
-              </button>
-              <a href="#problem" className="text-muted-foreground transition-colors hover:text-foreground">
-                See what happens if you wait
-              </a>
+              <div id="try-free-panel" role="tabpanel" className="mt-3">
+                {tool === 'scan' ? (
+                  <>
+                    <ScanForm />
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      Privacy Exposed checks your notice, consent, trackers, withdrawal and grievance contact against the
+                      DPDP Act. About 90 seconds, no login.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card/80 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <p className="text-sm leading-relaxed text-foreground">
+                        Ten questions about your company and its data. Get your gaps and what to fix first.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={openAssessment}
+                        className="h-12 shrink-0 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                      >
+                        Start Assessment
+                      </button>
+                    </div>
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      A few minutes, no login. You get a report you can share with your team.
+                    </p>
+                  </>
+                )}
+              </div>
             </div>
           </div>
 
-          <div className="hero-enter space-y-4" style={enter(0.2)}>
-            {/* The notice */}
-            <div className="relative overflow-hidden rounded-3xl border border-amber-400/40 bg-[linear-gradient(135deg,hsl(32_90%_45%/0.22),hsl(12_80%_40%/0.10)_60%,transparent)] p-6 sm:p-7">
-              <p className="text-xs font-semibold text-amber-300">A scene from 14 March 2030 · Legal notice</p>
-              <p className="mt-3 text-5xl font-semibold tracking-tight text-foreground sm:text-6xl">₹250 crore</p>
-              <p className="mt-2 text-base text-foreground/90">
-                The maximum penalty under the DPDP Act. One notice, and no single trusted answer in the room.
-              </p>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {NOTICE_TAGS.map((t) => (
-                  <li key={t} className="rounded-md border border-amber-400/30 bg-background/40 px-2.5 py-1 text-xs text-foreground/90">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Questions on the wall */}
+          {/* The product line-up at a glance; the full cards follow in the next section. */}
+          <div className="hero-enter" style={enter(0.2)}>
             <div className="ledger-panel rounded-3xl border border-border bg-card/80 p-5 backdrop-blur sm:p-6">
-              <p className="text-sm font-semibold text-foreground">Questions on the wall</p>
-              <ul className="mt-3 grid gap-1.5">
-                {WALL_QUESTIONS.map((w, i) => (
-                  <li key={w.q}>
-                    <button
-                      type="button"
-                      onClick={() => setPicked(i)}
-                      aria-pressed={picked === i}
+              <div className="flex items-baseline justify-between">
+                <p className="text-sm font-semibold text-foreground">Privacy Auto Pilot</p>
+                <a href="#products" className="text-xs font-semibold text-primary hover:underline">
+                  See all six products
+                </a>
+              </div>
+              <ul className="mt-4 space-y-2">
+                {SUITE.filter((p) => HERO_PRODUCTS.includes(p.name)).map((p) => (
+                  <li key={p.name}>
+                    <Link
+                      href={p.href ?? '#products'}
                       className={cn(
-                        'w-full rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60',
-                        picked === i
-                          ? 'border-primary/70 bg-primary/10 text-foreground'
-                          : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
+                        'flex items-center justify-between gap-4 rounded-xl border px-4 py-3 transition-colors hover:border-primary/60',
+                        p.featured ? 'border-primary/60 bg-primary/10' : 'border-border-subtle bg-background/50',
                       )}
                     >
-                      {w.q}
-                    </button>
+                      <span className="min-w-0">
+                        <span className="block font-semibold text-foreground">{p.name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{p.tagline}</span>
+                      </span>
+                      <span
+                        className={cn(
+                          'shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+                          p.status === 'Coming'
+                            ? 'border-border text-muted-foreground'
+                            : 'border-primary/50 bg-primary/10 text-primary',
+                        )}
+                      >
+                        {p.status}
+                      </span>
+                    </Link>
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 border-t border-border-subtle pt-4" aria-live="polite">
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  <span className="font-semibold text-foreground">If you start now: </span>
-                  {q.answer}
-                </p>
-                <Link
-                  href={q.href}
-                  className="mt-3 inline-flex rounded-full border border-primary/50 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
-                >
-                  {q.product}
-                </Link>
-              </div>
             </div>
           </div>
         </div>

@@ -46,9 +46,12 @@ function isCorporateEmail(email: string): boolean {
   return !!domain && !FREE_EMAIL_DOMAINS.has(domain);
 }
 
-function isValidIndianPhone(phone: string): boolean {
-  // Accepts: +91XXXXXXXXXX, 91XXXXXXXXXX, 0XXXXXXXXXX, XXXXXXXXXX
-  return /^(?:\+?91|0)?[6-9]\d{9}$/.test(phone.replace(/[\s-]/g, ""));
+function isValidPhone(phone: string): boolean {
+  const digits = phone.replace(/[\s()-]/g, "");
+  // Indian numbers: +91XXXXXXXXXX, 91XXXXXXXXXX, 0XXXXXXXXXX, XXXXXXXXXX
+  if (/^(?:\+?91|0)?[6-9]\d{9}$/.test(digits)) return true;
+  // Other countries, written with their country code.
+  return /^\+[1-9]\d{7,14}$/.test(digits);
 }
 
 interface FormState {
@@ -92,18 +95,12 @@ export default function ContactPage() {
       newErrors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       newErrors.email = "Invalid email address";
-    } else if (!isCorporateEmail(form.email)) {
-      newErrors.email = "Please use your corporate email address";
     }
     if (!form.phone.trim()) {
       newErrors.phone = "Phone number is required";
-    } else if (!isValidIndianPhone(form.phone)) {
-      newErrors.phone = "Enter a valid Indian phone number";
+    } else if (!isValidPhone(form.phone)) {
+      newErrors.phone = "Enter a valid phone number, with the country code if outside India";
     }
-    if (!form.company.trim()) newErrors.company = "Company is required";
-    if (!form.role) newErrors.role = "Please select a role";
-    if (!form.subject.trim()) newErrors.subject = "Subject is required";
-    if (!form.message.trim()) newErrors.message = "Message is required";
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -120,7 +117,7 @@ export default function ContactPage() {
         phone: form.phone,
         company: form.company,
         role: form.role,
-        subject: form.subject,
+        subject: form.subject.trim() || "Free 30-minute call",
         message: form.message,
       });
       // Consent is recorded only after the enquiry succeeds, and only for ticked purposes.
@@ -181,18 +178,21 @@ export default function ContactPage() {
                   <Send className="w-8 h-8 text-success" />
                 </div>
                 <h3 className="text-2xl font-bold text-foreground mb-3">
-                  Message Sent Successfully
+                  Thank you, we have your request
                 </h3>
                 <p className="text-muted-foreground">
-                  Thank you for reaching out. Our team will review your enquiry
-                  and respond within 24 hours.
+                  A DPDP expert will contact you within 24 hours to set up your
+                  free call.
                 </p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="glass-card p-6 md:p-8">
-                <h2 className="text-xl font-bold text-foreground mb-6">
-                  Send Us a Message
+                <h2 className="text-xl font-bold text-foreground">
+                  Book a free 30-minute call
                 </h2>
+                <p className="mt-1 mb-6 text-sm text-muted-foreground">
+                  Three details are enough. We will contact you to pick a time.
+                </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <Input
                     label="Full Name"
@@ -202,17 +202,24 @@ export default function ContactPage() {
                     error={errors.name}
                     placeholder="Your name"
                   />
-                  <Input
-                    label="Corporate Email"
-                    name="email"
-                    type="email"
-                    value={form.email}
-                    onChange={handleChange}
-                    error={errors.email}
-                    placeholder="you@company.com"
-                  />
+                  <div>
+                    <Input
+                      label="Email"
+                      name="email"
+                      type="email"
+                      value={form.email}
+                      onChange={handleChange}
+                      error={errors.email}
+                      placeholder="you@company.com"
+                    />
+                    {!errors.email && form.email.includes("@") && !isCorporateEmail(form.email) && (
+                      <p className="mt-1.5 text-xs text-muted-foreground">
+                        Any email works. A work email helps us prepare for the call.
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div className="mb-4">
                   <Input
                     label="Phone Number"
                     name="phone"
@@ -222,6 +229,12 @@ export default function ContactPage() {
                     error={errors.phone}
                     placeholder="+91 98765 43210"
                   />
+                </div>
+                <details className="group mb-6 rounded-xl border border-border px-4 py-3">
+                  <summary className="cursor-pointer list-none text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                    Add more details <span className="text-muted-foreground">(optional)</span>
+                  </summary>
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                   <Input
                     label="Company"
                     name="company"
@@ -268,7 +281,7 @@ export default function ContactPage() {
                     placeholder="How can we help?"
                   />
                 </div>
-                <div className="mb-6">
+                <div>
                   <label className="mb-2 block text-sm font-medium text-foreground">
                     Message
                   </label>
@@ -290,6 +303,7 @@ export default function ContactPage() {
                     </p>
                   )}
                 </div>
+                </details>
                 {/* Agigx form consent: SDK renders unticked checkbox cards for this journey */}
                 <div
                   data-agigx-form-consent={CONTACT_FORM_JOURNEY_KEY}
@@ -304,7 +318,7 @@ export default function ContactPage() {
                   className="w-full sm:w-auto"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? "Sending..." : "Send Message"}
+                  {isSubmitting ? "Sending..." : "Request my free call"}
                   <ArrowRight className="w-5 h-5" />
                 </Button>
               </form>
